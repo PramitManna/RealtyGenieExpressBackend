@@ -62,7 +62,32 @@ Authorization: Bearer <your-clerk-jwt-token>
 ```
 
 **Getting Clerk JWT Token:**
-You need to integrate Clerk in your frontend application to get JWT tokens. The frontend will handle authentication and provide tokens for API calls.
+
+### Frontend Integration
+
+1. **Install Clerk**: `npm install @clerk/nextjs`
+
+2. **Setup ClerkProvider** in your app layout with your publishable key
+
+3. **Get JWT Token** in your components:
+```tsx
+import { useAuth } from '@clerk/nextjs'
+
+const { getToken } = useAuth()
+const token = await getToken()
+```
+
+4. **Make API Calls** with the token:
+```tsx
+const response = await fetch('/api/users/me', {
+  headers: {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  }
+})
+```
+
+For complete setup instructions, visit [Clerk Next.js Documentation](https://clerk.com/docs/quickstarts/nextjs).
 
 ### User Management
 
