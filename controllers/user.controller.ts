@@ -6,8 +6,9 @@ import { UserModel } from '../models/user.model';
 export const getCurrentUser = async (req: Request, res: Response) => {
     try {
         const clerkUserId = req.userId;
+        const currentUser = req.user; // Get user from middleware
         
-        if (!clerkUserId) {
+        if (!clerkUserId || !currentUser) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
 
@@ -39,26 +40,15 @@ export const getCurrentUser = async (req: Request, res: Response) => {
             });
         }
 
-        let user = await UserModel.findOne({ clerkUserId });
-        
-        if (!user) {
-            user = new UserModel({
-                clerkUserId,
-                username: clerkUser.username || clerkUser.emailAddresses[0]?.emailAddress || 'User',
-                email: clerkUser.emailAddresses[0]?.emailAddress,
-                profileImageUrl: clerkUser.imageUrl
-            });
-            await user.save();
-        }
-
+        // Return the user from middleware (it was already fetched)
         res.json({
-            id: user._id,
-            clerkUserId: user.clerkUserId,
-            username: user.username,
-            email: user.email,
-            profileImageUrl: user.profileImageUrl,
+            id: currentUser._id,
+            clerkUserId: currentUser.clerkUserId,
+            username: currentUser.username,
+            email: currentUser.email,
+            profileImageUrl: currentUser.profileImageUrl,
             isOnboarded: false,
-            createdAt: user.createdAt
+            createdAt: currentUser.createdAt
         });
     } catch (error) {
         console.error('Error fetching user:', error);
@@ -69,8 +59,9 @@ export const getCurrentUser = async (req: Request, res: Response) => {
 export const createOrUpdateRealtor = async (req: Request, res: Response) => {
     try {
         const clerkUserId = req.userId;
+        const currentUser = req.user; // Get user from middleware
         
-        if (!clerkUserId) {
+        if (!clerkUserId || !currentUser) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
 

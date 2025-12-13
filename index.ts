@@ -7,7 +7,9 @@ import { clerkMiddleware } from '@clerk/express';
 import leadRoutes from './routes/lead.routes';
 import campaingRoutes from './routes/campaing.routes';
 import userRoutes from './routes/user.routes';
-import { requireAuthApi } from './middleware/auth.middleware';
+import mailRoutes from './routes/mail.routes';
+
+import { requireAuthApi, requiredRealtorAuth } from './middleware/auth.middleware';
 
 dotenv.config();
 import connectDB from './db/db';
@@ -36,9 +38,9 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/users', requireAuthApi, userRoutes);
-app.use('/api/leads', requireAuthApi, leadRoutes);
-app.use('/api/campaigns', requireAuthApi, campaingRoutes);
-
+app.use('/api/leads', requireAuthApi, requiredRealtorAuth, leadRoutes);
+app.use('/api/campaigns', requireAuthApi, requiredRealtorAuth, campaingRoutes);
+app.use('/api/mail', requireAuthApi, requiredRealtorAuth, mailRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

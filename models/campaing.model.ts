@@ -9,6 +9,7 @@ const CampaignSchema = new mongoose.Schema(
         status: { type: String, enum: ['Active', 'Paused', 'Completed'], required: true },
         realtorId: { type: mongoose.Schema.Types.ObjectId, ref: 'RealtorModel', required: true },
         leads: [{ type: mongoose.Schema.Types.ObjectId, ref: 'LeadModel' }],
+        mailIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'MailModel' }],
     },{timestamps: true}
 );
 

@@ -5,20 +5,20 @@ import type { Request, Response } from 'express';
 
 export const getAllCampaigns = async (req: Request, res: Response) => {
     try {
-        const clerkUserId = req.userId;
-        
-        if (!clerkUserId) {
-            return res.status(401).json({ error: 'User not authenticated' });
-        }
-
-        const realtor = await RealtorModel.findOne({ clerkUserId }).populate('campaignsId');
+        const realtor = req.realtor; 
         
         if (!realtor) {
+            return res.status(403).json({ error: 'Realtor access required' });
+        }
+
+        const populatedRealtor = await RealtorModel.findById(realtor._id).populate('campaignsId');
+        
+        if (!populatedRealtor) {
             return res.status(404).json({ error: 'Realtor profile not found' });
         }
 
         // Get campaigns for this realtor and calculate total leads for each
-        const campaignData = (realtor.campaignsId as any[]).map((campaign) => {
+        const campaignData = (populatedRealtor.campaignsId as any[]).map((campaign) => {
             // Count leads from the campaign's leads array
             const totalLeads = campaign.leads ? campaign.leads.length : 0;
             
@@ -44,14 +44,11 @@ export const getAllCampaigns = async (req: Request, res: Response) => {
 // Create a new campaign
 export const createCampaign = async (req: Request, res: Response) => {
     try {
-        const clerkUserId = req.userId;
+        const realtor = req.realtor; // Get realtor from middleware
         
-        if (!clerkUserId) {
-            return res.status(401).json({ error: 'User not authenticated' });
+        if (!realtor) {
+            return res.status(403).json({ error: 'Realtor access required' });
         }
-
-        // Find the realtor
-        const realtor = await RealtorModel.findOne({ clerkUserId });
         
         if (!realtor) {
             return res.status(404).json({ error: 'Realtor profile not found' });
@@ -85,17 +82,10 @@ export const createCampaign = async (req: Request, res: Response) => {
 // Update campaign status
 export const updateCampaignStatus = async (req: Request, res: Response) => {
     try {
-        const clerkUserId = req.userId;
-        
-        if (!clerkUserId) {
-            return res.status(401).json({ error: 'User not authenticated' });
-        }
-
-        // Find the realtor
-        const realtor = await RealtorModel.findOne({ clerkUserId });
+        const realtor = req.realtor; // Get realtor from middleware
         
         if (!realtor) {
-            return res.status(404).json({ error: 'Realtor profile not found' });
+            return res.status(403).json({ error: 'Realtor access required' });
         }
 
         const { campaignId, status } = req.body;
@@ -121,17 +111,10 @@ export const updateCampaignStatus = async (req: Request, res: Response) => {
 // Update a campaign
 export const updateCampaign = async (req: Request, res: Response) => {
     try {
-        const clerkUserId = req.userId;
-        
-        if (!clerkUserId) {
-            return res.status(401).json({ error: 'User not authenticated' });
-        }
-
-        // Find the realtor
-        const realtor = await RealtorModel.findOne({ clerkUserId });
+        const realtor = req.realtor; // Get realtor from middleware
         
         if (!realtor) {
-            return res.status(404).json({ error: 'Realtor profile not found' });
+            return res.status(403).json({ error: 'Realtor access required' });
         }
 
         const { name, objective, targetPersona, description, campaignId } = req.body;
@@ -162,17 +145,10 @@ export const updateCampaign = async (req: Request, res: Response) => {
 // Delete a campaign
 export const deleteCampaign = async (req: Request, res: Response) => {
     try {
-        const clerkUserId = req.userId;
-        
-        if (!clerkUserId) {
-            return res.status(401).json({ error: 'User not authenticated' });
-        }
-
-        // Find the realtor
-        const realtor = await RealtorModel.findOne({ clerkUserId });
+        const realtor = req.realtor; // Get realtor from middleware
         
         if (!realtor) {
-            return res.status(404).json({ error: 'Realtor profile not found' });
+            return res.status(403).json({ error: 'Realtor access required' });
         }
 
         const { campaignId } = req.body;
